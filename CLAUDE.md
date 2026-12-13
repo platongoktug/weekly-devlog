@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository.
 
 ## Project
 
-weekly-devlog: progress texts from local git history. Python 3.8+, standard library only.
+weekly-devlog: progress texts from local git history. Python 3.9+, standard library only.
 
 - `scripts/devlog.py`: command line and `init`. Started by `start.bat` / `start.command` / `start.sh`.
 - `scripts/devlog_lib/`: `gitlog.py` (reading commits), `config.py` (devlog.json, periods,
