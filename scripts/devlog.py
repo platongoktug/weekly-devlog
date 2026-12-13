@@ -61,11 +61,14 @@ def build(cfg, start, end, use_ai=True, only_report=None, do_fetch=False, echo=l
         if names is None:
             warnings.append("Ollama is not running, texts were written from templates "
                             "(start Ollama for natural wording)")
-        elif not any(n == wanted or n.split(":")[0] == wanted for n in names):
-            warnings.append("Ollama model '%s' is not installed (run: ollama pull %s); "
-                            "texts were written from templates" % (wanted, wanted))
         else:
-            model = wanted
+            model = writer.pick_model(wanted, names)
+            if model is None:
+                warnings.append("Ollama model '%s' is not installed (run: ollama pull %s); "
+                                "texts were written from templates" % (wanted, wanted))
+            elif model != wanted:
+                warnings.append("Ollama model '%s' is not installed, used '%s' instead (set "
+                                "\"model\" in devlog.json to keep it)" % (wanted, model))
 
     # 3. Each report.
     reports = []

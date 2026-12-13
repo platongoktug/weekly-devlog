@@ -11,20 +11,61 @@ English or Turkish.
 
 [Türkçe](README.tr.md)
 
-- **Local only.** It reads the git history already on your computer. No GitHub token, no
-  upload, and it also works for private repositories.
-- **Optional local AI.** If [Ollama](https://ollama.com) is running, a local model rewrites the
-  facts into natural sentences. If it isn't, you still get clean texts from templates.
-- **No invented work.** The model only sees commit messages, line counts and your own notes, and
-  is told to use nothing else. Plans and blockers come from your notes file, never from guesses.
-- **One report per audience.** For example, the mentor report covers only the internship repo,
-  and the portfolio report covers everything.
+<p align="center">
+  <img src="assets/screenshots/report.png" alt="Report page: a weekly update for the mentor, CV bullets and a Turkish summary, each with a Copy button" width="760">
+</p>
+<p align="center"><sub>Demo data. Every text has a Copy button and can be edited before copying.</sub></p>
+
+## What it is
+
+Every week, interns, students in team projects, bootcamp participants and freelancers answer the same
+question: *what did you do this week?* The answer is already in git, spread over a few repositories
+and branches. Collecting it by hand takes half an hour, and the result tends to be either too vague
+("worked on the backend") or a raw list of commit messages.
+
+weekly-devlog reads that history for you and drafts the answer for each reader:
+
+| For | Output | Example use |
+|---|---|---|
+| Mentor, manager, client | **Progress update**: summary, done, next steps, blockers | Weekly internship or project report |
+| Recruiters | **CV / LinkedIn bullets** | Keeping a CV current without a blank page |
+| Yourself | **Short summary** | A work diary, a portfolio log, exam-season memory aid |
+
+It is built around three rules:
+
+1. **Your data stays on your computer.** Git history is read locally; the optional AI model runs
+   locally through Ollama. Nothing is uploaded, so company and private repositories are fine.
+2. **It never claims work you did not do.** The texts are built only from commit messages, change
+   counts and your own notes. Plans and blockers come from a notes file you write, not from guesses.
+3. **Each audience gets only what concerns it.** A report lists its own repositories and notes, so
+   a mentor's update never mentions your side projects.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Local git repositories] -->|git log, all branches| B[Commits by you<br/>in the chosen week]
+  N[notes.txt<br/>next steps, blockers] --> C
+  B --> C[Facts per report<br/>messages, topics, areas, counts]
+  C -->|Ollama running| D[Local model rewrites<br/>the facts only]
+  C -->|no Ollama| E[Templates]
+  D --> F[Markdown + HTML page<br/>with Copy buttons]
+  E --> F
+```
+
+- Commits are read from every local and remote-tracking branch, so unmerged work counts.
+- Merge commits are counted as merged pull requests, not as work items.
+- Lock files, build output and data dumps (any file with more than 3,000 changed lines in one commit)
+  are left out of line counts, so a 130,000-line dataset does not look like a week of coding.
+- Commit subjects written as `Area: change` (or `feat(area): change`) become topics such as
+  *Admin* or *Calendar*, which make the CV bullets read like real work.
 
 ## Start
 
 Requires Python 3.9+ and Git. No pip packages.
 
-- **Windows:** double-click `start.bat`
+- **Windows:** double-click `start.bat`. To get a **Weekly Devlog** shortcut on the Desktop
+  and in the Start Menu, run `install-windows.bat` once.
 - **macOS:** double-click `start.command` (first time: right-click → Open)
 - **Linux:** `sh start.sh`
 
@@ -83,7 +124,9 @@ Turkish headings work too: `Sonraki:`, `Engeller:`, `Notlar:`.
 
 1. Install Ollama from https://ollama.com
 2. `ollama pull qwen2.5:7b` (or set any model you have in `devlog.json`)
-3. Run the report. Without Ollama the tool says so and falls back to templates.
+3. Run the report. If that exact model is missing but another size or another Qwen model is
+   installed, it is used and the page says which. Without Ollama the tool says so and falls back to
+   templates. Chatty openings such as "Here is your update:" are removed from the model's answer.
 
 ## Development
 

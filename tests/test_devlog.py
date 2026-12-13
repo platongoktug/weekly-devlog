@@ -182,8 +182,10 @@ class FakeOllama(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    models = ["qwen2.5:7b"]
+
     def do_GET(self):
-        self._send({"models": [{"name": "qwen2.5:7b"}]})
+        self._send({"models": [{"name": n} for n in FakeOllama.models]})
 
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -248,6 +250,22 @@ class BuildTests(RepoCase):
         self.assertNotIn("Add guide", me)
         self.assertIn("- Personal side project", me)
 
+    def test_other_qwen_model_is_used(self):
+        FakeOllama.models = ["llama3:8b", "qwen2.5:14b"]
+        srv = http.server.HTTPServer(("127.0.0.1", 0), FakeOllama)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            cfg = cfgmod.load(self.cfg_path)
+            cfg["ollama"]["url"] = "http://127.0.0.1:%d" % srv.server_port
+            res = devlog.build(cfg, dt.date(2026, 12, 7), dt.date(2026, 12, 13), only_report="mentor",
+                               echo=lambda m: None)
+        finally:
+            FakeOllama.models = ["qwen2.5:7b"]
+            srv.shutdown()
+            srv.server_close()
+        self.assertIn("used 'qwen2.5:14b' instead", res["warnings"][0])
+        self.assertEqual(res["reports"][0]["stats"]["writer"], "qwen2.5:14b")
+
     def test_empty_period(self):
         cfg = cfgmod.load(self.cfg_path)
         res = devlog.build(cfg, dt.date(2026, 1, 1), dt.date(2026, 1, 7), use_ai=False,
@@ -285,6 +303,19 @@ class WriterTests(unittest.TestCase):
             for lang in cfgmod.LANGS:
                 self.assertIn((kind, lang), writer.PROMPTS)
                 self.assertIn((kind, lang), writer.TITLES)
+
+    def test_pick_model(self):
+        self.assertEqual(writer.pick_model("qwen2.5:7b", ["llama3:8b", "qwen2.5:7b"]), "qwen2.5:7b")
+        self.assertEqual(writer.pick_model("qwen2.5:7b", ["qwen2.5:14b"]), "qwen2.5:14b")
+        self.assertEqual(writer.pick_model("qwen2.5:7b", ["llama3:8b", "qwen3:8b"]), "qwen3:8b")
+        self.assertIsNone(writer.pick_model("qwen2.5:7b", ["llama3:8b"]))
+        self.assertIsNone(writer.pick_model("qwen2.5:7b", []))
+
+    def test_clean_model_text(self):
+        self.assertEqual(writer.clean_model_text("Here is the update:\n\n**Summary:** ok"), "**Summary:** ok")
+        self.assertEqual(writer.clean_model_text("<think>x</think>\nİşte rapor:\n- a\n\nUmarım işine yarar!"), "- a")
+        self.assertEqual(writer.clean_model_text("```markdown\n- a\n- b\n```"), "- a\n- b")
+        self.assertEqual(writer.clean_model_text("- Here is a bullet that stays"), "- Here is a bullet that stays")
 
     def test_prompt_forbids_invention(self):
         p = writer.make_prompt("cv", "en", {"projects": []})

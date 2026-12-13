@@ -24,9 +24,12 @@ def _stats_line(s):
         return "%d %s%s" % (n, word, "" if n == 1 else "s")
     data = (" (+%s lines in data/generated files not counted)" % "{:,}".format(s["data_lines"])
             if s.get("data_lines") else "")
-    return "%s · %s · +%s / −%s lines%s · %s · written by %s" % (
-        pl(s["commits"], "commit"), pl(s["prs"], "merged PR"), "{:,}".format(s["added"]),
-        "{:,}".format(s["removed"]), data, pl(s["days"], "active day"), s["writer"])
+    parts = [pl(s["commits"], "commit")]
+    if s["prs"]:
+        parts.append(pl(s["prs"], "merged PR"))
+    parts.append("+%s / −%s lines%s" % ("{:,}".format(s["added"]), "{:,}".format(s["removed"]), data))
+    parts += [pl(s["days"], "active day"), "written by " + s["writer"]]
+    return " · ".join(parts)
 
 
 def _footer(result):
@@ -50,7 +53,7 @@ h2{font-size:18px;margin:32px 0 10px}
 .head h3{font-size:15px;margin:0}
 button{font:inherit;font-size:13px;border:1px solid var(--acc);color:var(--acc);background:transparent;
 border-radius:7px;padding:4px 12px;cursor:pointer}button.done{border-color:var(--ok);color:var(--ok)}
-textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:8px;
+textarea{width:100%;min-height:56px;resize:vertical;border:1px solid var(--line);border-radius:8px;
 background:transparent;color:var(--fg);font:13.5px/1.55 ui-monospace,Consolas,Menlo,monospace;padding:10px}
 .stats{color:var(--mut);font-size:13px;margin:-4px 0 0}
 .warn{border-color:#e0a100}.empty{color:var(--mut)}footer{color:var(--mut);font-size:12.5px;margin-top:30px}
