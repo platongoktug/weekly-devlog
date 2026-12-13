@@ -1,0 +1,6 @@
+devlog.json
+notes.txt
+notes-*.txt
+reports/
+__pycache__/
+*.pyc

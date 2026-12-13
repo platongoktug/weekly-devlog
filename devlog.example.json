@@ -1,0 +1,21 @@
+{
+  "authors": ["your-github-name", "Your Name", "you@example.com"],
+  "repos": {
+    "team-project": {
+      "path": "C:/Users/you/Documents/GitHub/team-project",
+      "name": "Team Project",
+      "description": "Web app built for a mentor-led internship project"
+    },
+    "side-app": { "path": "../side-app", "name": "Side App" }
+  },
+  "reports": [
+    { "id": "mentor", "title": "Team Project — Weekly Mission Progress",
+      "repos": ["team-project"], "notes_file": "notes-mentor.txt", "outputs": ["progress:en"] },
+    { "id": "portfolio", "title": "Portfolio", "repos": "all",
+      "outputs": ["cv:en", "summary:tr"] }
+  ],
+  "ollama": { "enabled": true, "url": "http://127.0.0.1:11434", "model": "qwen2.5:7b" },
+  "fetch": false,
+  "output_dir": "reports",
+  "notes_file": "notes.txt"
+}
