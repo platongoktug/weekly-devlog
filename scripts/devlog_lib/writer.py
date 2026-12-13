@@ -1,6 +1,7 @@
 """Turn commit facts into texts: with a local Ollama model when available, otherwise with
 plain templates. The model only rewrites the facts it is given; it never sees anything else."""
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -115,6 +116,45 @@ def ollama_available(url, timeout=3):
         return None
 
 
+def pick_model(wanted, installed):
+    """The configured model if installed; else another size of the same family
+    (qwen2.5:14b for qwen2.5:7b); else any Qwen model; else None."""
+    if not installed:
+        return None
+    if wanted in installed:
+        return wanted
+    base = wanted.split(":")[0]
+    for name in installed:
+        if name.split(":")[0] == base:
+            return name
+    for name in installed:
+        if name.lower().startswith("qwen"):
+            return name
+    return None
+
+
+_PREAMBLE = re.compile(
+    r"^(here is|here's|here are|sure[,!.]|certainly[,!.]|below is|i've written|i have written|"
+    r"işte|elbette|tabii|aşağıda)\b[^\n]*\n+", re.IGNORECASE)
+_CLOSING = re.compile(
+    r"\n+(let me know|feel free|i hope this|hope this helps|başka bir|umarım)[^\n]*$", re.IGNORECASE)
+
+
+def clean_model_text(text):
+    """Drop a chatty first or last line and code fences the model may wrap around the text."""
+    text = text.strip()
+    if "</think>" in text:
+        text = text.split("</think>", 1)[1].strip()
+    text = _PREAMBLE.sub("", text, count=1).strip()
+    text = _CLOSING.sub("", text).strip()
+    if text.startswith("```") and text.endswith("```"):
+        text = text.strip("`").strip()
+        if text.split("\n", 1)[0].strip().lower() in ("markdown", "md", "text"):
+            text = text.split("\n", 1)[1] if "\n" in text else ""
+        text = text.strip()
+    return text
+
+
 def ollama_generate(url, model, prompt, timeout=240):
     body = json.dumps({
         "model": model,
@@ -133,10 +173,7 @@ def ollama_generate(url, model, prompt, timeout=240):
             data = json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError) as exc:
         raise OllamaError(str(exc))
-    text = (data.get("message") or {}).get("content", "").strip()
-    # Some reasoning models wrap thoughts in <think>…</think>
-    if "</think>" in text:
-        text = text.split("</think>", 1)[1].strip()
+    text = clean_model_text((data.get("message") or {}).get("content", ""))
     if not text:
         raise OllamaError("empty answer from the model")
     return text

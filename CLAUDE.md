@@ -6,7 +6,8 @@ Instructions for AI coding agents working in this repository.
 
 weekly-devlog: progress texts from local git history. Python 3.9+, standard library only.
 
-- `scripts/devlog.py`: command line and `init`. Started by `start.bat` / `start.command` / `start.sh`.
+- `scripts/devlog.py`: command line and `init`. Started by `start.bat` / `start.command` / `start.sh`;
+  `install-windows.bat` adds Desktop / Start Menu shortcuts to `start.bat`.
 - `scripts/devlog_lib/`: `gitlog.py` (reading commits), `config.py` (devlog.json, periods,
   notes file), `writer.py` (prompts, Ollama client, templates), `render.py` (Markdown + HTML).
 
