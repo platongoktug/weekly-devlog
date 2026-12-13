@@ -1,7 +1,7 @@
 # weekly-devlog
 
 [![tests](https://github.com/platongoktug/weekly-devlog/actions/workflows/tests.yml/badge.svg)](https://github.com/platongoktug/weekly-devlog/actions/workflows/tests.yml)
-![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776AB?logo=python&logoColor=white)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -22,7 +22,7 @@ English or Turkish.
 
 ## Start
 
-Requires Python 3.8+ and Git. No pip packages.
+Requires Python 3.9+ and Git. No pip packages.
 
 - **Windows:** double-click `start.bat`
 - **macOS:** double-click `start.command` (first time: right-click → Open)

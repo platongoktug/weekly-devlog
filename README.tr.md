@@ -18,7 +18,7 @@ veya Türkçe olabilir.
 
 ## Başlangıç
 
-Python 3.8+ ve Git yeterli. pip paketi gerekmez.
+Python 3.9+ ve Git yeterli. pip paketi gerekmez.
 
 - **Windows:** `start.bat` dosyasına çift tıkla
 - **macOS:** `start.command` dosyasına çift tıkla (ilk sefer: sağ tık → Aç)
